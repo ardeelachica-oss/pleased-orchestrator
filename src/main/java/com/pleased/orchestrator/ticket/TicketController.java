@@ -13,8 +13,12 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/v1/tickets")
+@Tag(name = "Tickets", description = "Called by the API Gateway only; X-* headers are set by its authorizer")
 public class TicketController {
 
     private static final String WORKSPACE = "X-Workspace-Id";
@@ -28,6 +32,7 @@ public class TicketController {
     }
 
     @PostMapping
+    @Operation(summary = "Create a ticket in the caller's workspace (scope ticket.create)")
     @ResponseStatus(HttpStatus.CREATED)
     public Ticket create(@RequestHeader(value = WORKSPACE, required = false) String workspaceId,
                          @RequestHeader(value = CLIENT_APPLICATION, required = false) String clientApplicationId,
@@ -42,6 +47,7 @@ public class TicketController {
     }
 
     @GetMapping
+    @Operation(summary = "List the caller's workspace tickets (scope ticket.read)")
     public List<Ticket> list(@RequestHeader(value = WORKSPACE, required = false) String workspaceId,
                              @RequestHeader(value = CLIENT_APPLICATION, required = false) String clientApplicationId,
                              @RequestHeader(value = SCOPES, required = false) String scopes) {
@@ -51,6 +57,7 @@ public class TicketController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get one ticket; 404 if it belongs to another workspace (scope ticket.read)")
     public Ticket get(@RequestHeader(value = WORKSPACE, required = false) String workspaceId,
                       @RequestHeader(value = CLIENT_APPLICATION, required = false) String clientApplicationId,
                       @RequestHeader(value = SCOPES, required = false) String scopes,

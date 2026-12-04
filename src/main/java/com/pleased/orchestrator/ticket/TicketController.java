@@ -37,7 +37,9 @@ public class TicketController {
 
     @PostMapping
     @Operation(summary = "Create a ticket in the caller's workspace (scope ticket.create)",
-            description = "The workspace and creator come from the gateway headers, never from the body.",
+            description = "The workspace and creator come from the gateway headers, never from the body. The ticket is "
+                    + "created in the workspace's pleased-core; the id is pleased-core's ticket id. Without a "
+                    + "description, the subject is used as the description.",
             requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
                 @ExampleObject(name = "Full ticket", value = TicketApiExamples.CREATE_REQUEST),
                 @ExampleObject(name = "Subject only", value = TicketApiExamples.CREATE_MINIMAL_REQUEST)
@@ -49,8 +51,12 @@ public class TicketController {
                         examples = @ExampleObject(name = "Blank subject", value = TicketApiExamples.ERROR_BAD_REQUEST))),
                 @ApiResponse(responseCode = "401", description = "X-Workspace-Id missing (call did not come through the gateway)",
                         content = @Content(examples = @ExampleObject(name = "Missing workspace", value = TicketApiExamples.ERROR_UNAUTHORIZED))),
-                @ApiResponse(responseCode = "403", description = "X-Scopes does not include ticket.create",
-                        content = @Content(examples = @ExampleObject(name = "Missing scope", value = TicketApiExamples.ERROR_FORBIDDEN)))
+                @ApiResponse(responseCode = "403", description = "X-Scopes does not include ticket.create, or no pleased-core is configured for the workspace (no own or default entry)",
+                        content = @Content(examples = @ExampleObject(name = "Missing scope", value = TicketApiExamples.ERROR_FORBIDDEN))),
+                @ApiResponse(responseCode = "502", description = "pleased-core refused the ticket",
+                        content = @Content(examples = @ExampleObject(name = "Refused", value = TicketApiExamples.ERROR_BAD_GATEWAY))),
+                @ApiResponse(responseCode = "503", description = "pleased-core unreachable or not configured for this workspace",
+                        content = @Content(examples = @ExampleObject(name = "Unavailable", value = TicketApiExamples.ERROR_SERVICE_UNAVAILABLE)))
             })
     @ResponseStatus(HttpStatus.CREATED)
     public Ticket create(
